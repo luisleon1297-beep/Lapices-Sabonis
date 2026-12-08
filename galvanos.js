@@ -337,6 +337,25 @@ document.querySelectorAll('[name=g-model]').forEach(el=>el.addEventListener('cha
   $('g-model-label').textContent=names[model];
   if(ready){ build(); paint(); fit(); }
 }));
+// Clear only untouched sample text, once per field and model.
+const editedFields = new Map();
+function editedForModel(){
+  if(!editedFields.has(model)) editedFields.set(model,new Set());
+  return editedFields.get(model);
+}
+for(const key of ['rank','name','message','sign','institution']){
+  const field=$('g-'+key);
+  field.addEventListener('focus',()=>{
+    const edited=editedForModel();
+    if(edited.has(key)) return;
+    edited.add(key);
+    if(field.value===(defaults[model][key]||'')){
+      field.value='';
+      paint();
+    }
+  });
+  field.addEventListener('input',()=>editedForModel().add(key));
+}
 $('g-institution').addEventListener('input',paint);
 fields.forEach(k=>$('g-'+k).addEventListener('input',paint));
 $('g-reset').onclick=()=>{ if(ready) fit(); };
