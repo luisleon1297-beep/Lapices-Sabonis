@@ -99,15 +99,32 @@ function draw(){
  if(decoration){ctx.font='52px serif';ctx.fillText(decoration,0,85);}ctx.restore();texture.needsUpdate=true;material.color.set(state.color);
  
 }
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=compact?1:7;controls.maxDistance=80;controls.target.set(0,0,0);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=compact?1:5.8;controls.maxDistance=80;controls.target.set(0,0,0);
 renderer.setClearColor(background,1);
+// Enfoque progresivo: al acercar, el centro de órbita pasa del lápiz al grabado.
+let overviewDistance=1;
+const engravingFocus=new THREE.Vector3(), nextTarget=new THREE.Vector3(), shift=new THREE.Vector3();
+function focusEngraving(){
+ if(compact)return;
+ const distance=camera.position.distanceTo(controls.target);
+ const progress=THREE.MathUtils.smoothstep((overviewDistance-distance)/Math.max(.001,overviewDistance-Math.max(controls.minDistance,overviewDistance*.65)),0,1);
+ // El centro de la textura está sobre la cara frontal del cilindro.
+ group.updateMatrixWorld(true);
+ engravingFocus.set(0,label.position.y,label.geometry.parameters.radiusTop);
+ group.localToWorld(engravingFocus);
+ nextTarget.copy(engravingFocus).multiplyScalar(progress);
+ shift.subVectors(nextTarget,controls.target);
+ // Trasladar cámara y objetivo juntos conserva la distancia y el ángulo de giro.
+ camera.position.add(shift);controls.target.copy(nextTarget);
+}
+
 function resize(){
  const box=container,w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight);camera.aspect=w/h;group.position.y=0;
- camera.position.set(0,0,Math.max(compact?1:10.5,4.55/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect)));camera.updateProjectionMatrix();renderer.setSize(w,h);
+ overviewDistance=Math.max(compact?1:10.5,4.55/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));controls.target.set(0,0,0);camera.position.set(0,0,overviewDistance);camera.updateProjectionMatrix();renderer.setSize(w,h);controls.update();
 
 }
 new ResizeObserver(resize).observe(container);resize();
-function animate(){requestAnimationFrame(animate);if(!capturing)controls.update();renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);if(!capturing){controls.update();focusEngraving();}renderer.render(scene,camera);}animate();
 
 return { update(design){state.thumbnail=!!design.thumbnail;if(state.model!==design.model){state.model=design.model;buildModel(state.model);controls.enableDamping=false;controls.reset();resize();controls.update();controls.enableDamping=true;}state.texto=design.text||'Tu nombre';state.fuente=({script:'cursive',serif:'Georgia',sans:'Arial',mono:'monospace'})[design.font];state.color=design.body;state.colorTexto=design.ink;draw();},async capture(){capturing=true;controls.enabled=false;try{if(document.fonts)await document.fonts.ready;draw();renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');}finally{capturing=false;controls.enabled=true;}} };
 }

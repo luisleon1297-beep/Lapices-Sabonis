@@ -1,8 +1,9 @@
-import {createPenPreview} from "./pen-preview.js?v=5";
-import {createOrderForm} from "./envio-pedido.js?v=5";
+import {createPenPreview} from "./pen-preview.js?v=5.1";
+import {submitOrder,downloadOrder} from "./envio-pedido.js?v=12";
+import {CART_KEY,loadCart,summary,mutateCart} from "./carrito.js?v=7";
 "use strict";
 
-// Correo que recibe los pedidos mediante FormSubmit; no requiere credenciales SMTP.
+// Correo que recibe los pedidos mediante EmailJS; no requiere credenciales SMTP.
 // No coloques contraseñas de correo ni claves privadas en JavaScript.
 const CONFIG = Object.freeze({ maxCantidad: 999, correoPedidos: "luis_leonleon@hotmail.com" });
 const MODELS = Object.freeze({
@@ -30,21 +31,15 @@ const fontSelect = $("font-select");
 const quantityInput = $("quantity");
 const designForm = $("design-form");
 const orderForm = $("order-form");
-const storageKey = "sabonis-pedido-v5";
 let cart = [];
 let sending = false;
 let capturing = false;
 let toastTimer;
-
-// Solo se guarda el carrito en este dispositivo, nunca los datos de contacto.
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (Array.isArray(saved)) cart = saved.filter((item) => item && typeof item.text === "string" && item.text.trim().length > 0 && [...item.text].length <= 32 && MODELS[item.model] && FONTS[item.font] && COLORS[item.color] && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= CONFIG.maxCantidad && typeof item.imageSnapshot === "string" && item.imageSnapshot.startsWith("data:image/png;base64,")).slice(0, 10).map((item) => ({model:item.model,text:item.text, font:item.font, color:item.color, quantity:item.quantity,imageSnapshot:item.imageSnapshot}));
-} catch { /* La interfaz funciona incluso sin almacenamiento disponible. */ }
-
-function saveCart() {
-  try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch { /* Modo privado o espacio no disponible. */ }
-}
+function refresh(){try{cart=loadCart();}catch(e){notify('No se pudo abrir el carrito: '+e.message);}}
+function changeCart(fn){try{cart=mutateCart(fn);clearStatus();renderCart();return true;}catch(e){notify(e.message);return false;}}
+refresh();
+window.addEventListener('storage',e=>{if(e.key===CART_KEY||e.key===null){refresh();renderCart();}});
+window.addEventListener('pageshow',()=>{refresh();renderCart();});
 function getDesign() {
   return { model: designForm.elements.modelo.value, text: textInput.value.trim(), font: fontSelect.value, color: designForm.elements.color.value, quantity: Number(quantityInput.value) };
 }
@@ -74,7 +69,7 @@ function renderCart() {
   container.replaceChildren();
   const total = cart.reduce((sum, item) => sum + item.quantity, 0);
   $("cart-count").textContent = total;
-  $("order-total").textContent = `${total} ${total === 1 ? "lápiz" : "lápices"} · ${cart.length} ${cart.length === 1 ? "diseño" : "diseños"}`;
+  $("order-total").textContent = summary(cart);
   $("send-order").disabled = cart.length === 0 || sending;
   if (!cart.length) {
     const empty = document.createElement("p");
@@ -90,6 +85,17 @@ function renderCart() {
   cart.forEach((item, index) => {
     const article = document.createElement("article");
     article.className = "cart-item";
+    if(item.type==='galvano'){
+      const img=document.createElement('img');img.src=item.imageSnapshot;img.alt='Galvano personalizado';img.className='mixed-thumb';
+      const details=document.createElement('div');details.className='item-details';
+      const title=document.createElement('p');title.className='item-title';title.textContent=item.name;
+      const meta=document.createElement('p');meta.className='item-meta';meta.textContent='Galvano '+({escudo:'Escudo clásico',cristal:'Circular cristal',pdi:'Escudo PDI'}[item.model]||'Escudo clásico')+' · '+item.rank;
+      const actions=document.createElement('div');actions.className='item-actions';
+      const q=document.createElement('input');q.type='number';q.min=1;q.max=999;q.value=item.quantity;q.className='cart-quantity';q.setAttribute('aria-label','Cantidad de galvano');q.onchange=()=>{const v=Number(q.value);if(!Number.isInteger(v)||v<1||v>999){q.value=item.quantity;return;}changeCart(a=>{a[index].quantity=v;});};
+      const edit=document.createElement('a');edit.className='text-button';edit.href='galvanos.html';edit.textContent='Ir a Galvanos';
+      const remove=document.createElement('button');remove.type='button';remove.className='text-button remove-button';remove.textContent='Eliminar';remove.onclick=()=>changeCart(a=>a.splice(index,1));
+      actions.append(q,edit,remove);details.append(title,meta,actions);article.append(img,details);container.append(article);return;
+    }
     const marker = document.createElement("span");
     marker.className = "item-color";
     marker.style.setProperty("--item-color", COLORS[item.color].body);
@@ -125,8 +131,7 @@ function renderCart() {
         notify(`La cantidad debe ser un entero entre 1 y ${CONFIG.maxCantidad}.`);
         return;
       }
-      item.quantity = value;
-      saveCart(); clearStatus(); renderCart();
+      changeCart(a=>{a[index].quantity=value;});
     });
     const edit = document.createElement("button");
     edit.type = "button";
@@ -147,7 +152,7 @@ function renderCart() {
     remove.textContent = "Eliminar";
     remove.disabled = sending;
     remove.setAttribute("aria-label", `Eliminar el diseño ${item.text}`);
-    remove.addEventListener("click", () => { cart.splice(index, 1); saveCart(); clearStatus(); renderCart(); notify("Diseño eliminado."); });
+    remove.addEventListener("click", () => { if(changeCart(a=>a.splice(index,1)))notify("Diseño eliminado."); });
     actions.append(label, quantity, edit, remove);
     details.append(title, meta, actions);
     article.append(marker, details);
@@ -173,16 +178,12 @@ designForm.addEventListener("submit", async (event) => {
   try { design.imageSnapshot = await preview.capture(); }
   catch { notify("No se pudo capturar el diseño. Vuelve a intentarlo."); return; }
   finally { capturing = false; fields.forEach(field => field.disabled = false); }
-  const existing = cart.find((item) => item.model === design.model && item.text === design.text && item.font === design.font && item.color === design.color);
-  if (existing) {
-    if (existing.quantity + design.quantity > CONFIG.maxCantidad) { notify(`Máximo ${CONFIG.maxCantidad} unidades por diseño.`); return; }
-    existing.quantity += design.quantity;
-    existing.imageSnapshot = design.imageSnapshot;
-  } else {
-    if (cart.length >= 10) { notify("Máximo 10 diseños por pedido."); return; }
-    cart.push(design);
-  }
-  saveCart(); clearStatus(); renderCart();
+  design.type='lapiz';
+  if(!changeCart(items=>{
+    const existing=items.find(item=>item.type==='lapiz'&&item.model===design.model&&item.text===design.text&&item.font===design.font&&item.color===design.color);
+    if(existing){if(existing.quantity+design.quantity>999)throw Error('Máximo 999 unidades por diseño.');existing.quantity+=design.quantity;existing.imageSnapshot=design.imageSnapshot;}
+    else{if(items.length>=10)throw Error('Máximo 10 diseños por pedido.');items.push(design);}
+  }))return;
   notify(`${design.quantity === 1 ? "Lápiz añadido" : `${design.quantity} lápices añadidos`}. Puedes agregar otro diseño o revisar tu pedido.`);
 });
 
@@ -192,7 +193,7 @@ function setStatus(message, type) {
   status.className = `status-${type}`;
   status.hidden = false;
 }
-orderForm.addEventListener("submit", (event) => {
+orderForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (sending || !orderForm.reportValidity()) return;
   if (!cart.length) { setStatus("Agrega al menos un diseño antes de enviar tu pedido.", "error"); return; }
@@ -200,16 +201,12 @@ orderForm.addEventListener("submit", (event) => {
   if (!customer.name || !customer.phone) { setStatus("Completa tu nombre y teléfono.", "error"); return; }
   if ($("website").value) return;
   if (location.protocol === "file:") { setStatus("Abre la página publicada en GitHub Pages o usa un servidor local.", "error"); return; }
-  const reference=`SB-${Date.now().toString(36).toUpperCase()}`;
-  try {
-    const form=createOrderForm({order:cart,customer,reference,recipient:CONFIG.correoPedidos,colors:COLORS,fonts:FONTS,models:MODELS});
-    document.body.append(form);
-    // Abrir en otra pestaña conserva la página y el pedido. El servicio confirma allí.
-    HTMLFormElement.prototype.submit.call(form);
-    setTimeout(()=>form.remove(),10000);
-    setStatus(`Completa el envío del pedido ${reference} en la pestaña de FormSubmit que se abrió. Tu carrito sigue guardado. Si no aparece, permite las ventanas emergentes y vuelve a intentarlo. La primera vez, SABONIS debe activar el formulario desde su Hotmail.`, "info");
-  } catch(error) {setStatus(`No se pudo preparar el pedido: ${error.message}`, "error");}
+  sending=true; renderCart(); setStatus("Enviando pedido…", "info");
+  try { refresh(); setStatus(await submitOrder(cart,customer), "success"); }
+  catch(error){setStatus(`No se pudo confirmar el envío: ${error.message}. Revisa el correo antes de reintentar.`, "error");}
+  finally{sending=false;refresh();renderCart();}
 });
 
+$("download-order").onclick=()=>{try{refresh();downloadOrder(cart);}catch(e){setStatus(e.message,"error");}};
 updatePreview(); renderCart();
 if (document.fonts) document.fonts.ready.then(updatePreview);

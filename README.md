@@ -1,33 +1,17 @@
-# SABONIS — Diseño aprobado para GitHub Pages
+# SABONIS V10 — EmailJS
 
-Conserva la distribución clara y verde de dos columnas. Los cuatro modelos se eligen mediante tarjetas con miniaturas reales del visor 3D: Dorado, Brillante, Mate y Delgado. Al seleccionar una tarjeta, la vista principal muestra ese modelo.
+Abre la carpeta extraída en VS Code y ejecuta `npx.cmd --yes http-server . -p 5500 -c-1` o Live Server. Abre http://localhost:5500/index.html. No necesita package.json. Para GitHub Pages sube todos los archivos.
 
-Todos permiten negro, azul profundo, rojo y blanco cálido. La iluminación y el material tienen reflejos más suaves; el acabado mate es diferente del brillante. Todos los modelos muestran el grabado frontal bajo el clip, con el capuchón a la izquierda y la punta a la derecha. Al cambiar de modelo, la vista vuelve a la cara del grabado.
+El carrito conserva la clave de V7 y se comparte entre páginas del mismo origen. Modelos, estilos y zoom no cambiaron. El envío utiliza la API oficial de EmailJS y los tres identificadores públicos de la cuenta, en envio-pedido.js. El destinatario se fija en la plantilla de EmailJS, no en el navegador. No se utiliza clave privada.
 
-## Actualizar tu página
+La plantilla debe incluir numero_pedido, fecha, nombre_cliente, correo_cliente, telefono_cliente, total_lapices, total_galvanos, total_unidades, detalle_pedido y observaciones. Para mantener saltos de línea, usa un bloque con white-space: pre-wrap alrededor de {{detalle_pedido}} en el editor HTML si está disponible. Mantén To Email fijo en tu Hotmail y Reply To en {{correo_cliente}}. El plan gratuito no envía PNG adjuntos: el botón Descargar diseños del pedido crea un HTML local con las imágenes PNG y sus datos, que se puede abrir o compartir manualmente. No se suben imágenes a servicios externos.
 
-Descomprime este ZIP y sube su contenido al repositorio con `Add file > Upload files > Commit changes`.
+Prueba: agrega ambos tipos de productos, completa datos propios y escribe PRUEBA en observaciones. Envía desde cualquiera de las páginas. Si EmailJS acepta el envío, revisa Email History y tu bandeja de Hotmail, incluido spam. Después de una respuesta exitosa de EmailJS, se eliminan las cantidades enviadas del carrito compartido. Si falla el envío, se conserva el carrito. Descarga el respaldo de diseños antes de enviar. Galvanos ofrece únicamente tipografía clásica y moderna; los diseños manuscritos previamente guardados se conservan para no alterar pedidos existentes. Si hay error, revisa los identificadores y las restricciones de origen en EmailJS. No reenvíes sin verificar el buzón. Antes de publicar, configura protección antispam y orígenes permitidos según las opciones de tu cuenta; no habilites CAPTCHA sin integrarlo al formulario.
 
-Reemplaza `index.html`, `style.css`, `script.js`, `pen-preview.js` y `envio-pedido.js`. Sube también la nueva carpeta `assets/modelos` con sus cuatro PNG. Mantén los recursos existentes de `assets` y `vendor`. `index.html` debe estar en la raíz.
+La prueba automatizada simula la API; no se envió un correo real desde este entorno.
 
-Para publicar desde cero, crea un repositorio público, sube todo el contenido descomprimido y configura `Settings > Pages > Deploy from a branch > main > /(root) > Save`.
+V10: Galvanos usa el mismo formulario de cliente que Lápices (estructura, etiquetas, campos, validación y estados). Se conserva el carrito compartido y la configuración EmailJS.
 
-Esta versión estática no necesita npm ni Node.js cuando está publicada. Para probar en el PC, abre la carpeta con Live Server; abrir el HTML con doble clic no carga correctamente los módulos.
 
-## Pedido y correo
-
-El cliente elige modelo, color, texto, tipografía y cantidad. El pedido distingue productos con diferente modelo aunque tengan el mismo texto. El carrito puede restaurarse en este navegador cuando su almacenamiento está disponible.
-
-Al añadir un producto se guarda una captura del visor con el diseño, ángulo y zoom actuales. FormSubmit recibe los datos del cliente, el detalle de cada producto y sus PNG exactos como adjuntos; los envía a `luis_leonleon@hotmail.com`.
-
-Pulsa Enviar solicitud de pedido y completa la verificación de FormSubmit en la pestaña que se abre. Si recibes un correo de activación, pulsa Activate Form en Hotmail; revisa también Correo no deseado y envía otro pedido de prueba tras activar.
-
-La página mantiene el carrito porque no puede confirmar la recepción desde la pestaña externa. Revisa el correo antes de reenviar para evitar duplicados. No necesitas Azure, contraseñas ni configuración SMTP. Los datos y archivos del pedido pasan por FormSubmit para su entrega.
-
-## Límites y pruebas
-
-Hasta 10 diseños, 999 unidades por diseño y 6 MB combinados de imágenes. No procesa pagos ni guarda los pedidos en una base de datos.
-
-Se comprobó la selección de tarjetas, las 16 combinaciones de modelo/color, la separación de cuatro modelos con el mismo texto, restauración y edición del carrito, el detalle del correo y PNG idénticos en un envío interceptado, y la vista móvil. No se enviaron correos reales durante la prueba.
-
-Los modelos 3D aproximan las fotografías aportadas, sin dimensiones de fabricación. Se utiliza una versión nueva del carrito para evitar que diseños antiguos con otra cara de grabado envíen imágenes incorrectas. Vuelve a añadir los productos anteriores.
+## V16 – Escudo PDI
+Frente fotográfico con grabado editable, contorno trazado y base de madera texturizada. Solo se modifica el modelo PDI. Prueba visual WebGL pendiente (navegador de pruebas bloqueó la navegación local).
