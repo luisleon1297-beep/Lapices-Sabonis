@@ -21,3 +21,7 @@
 /* V20: las siete fotos se muestran directamente, sin recorte. */
 .work-gallery .work-photo img{object-fit:contain;aspect-ratio:1.25;background:#f0ede6}
 @media(max-width:520px){.work-body{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V22: ampliar hacia el margen libre, sin mover el personalizador. */
+@media(min-width:1500px){.work-layout .work-gallery{width:min(220px,calc((100vw - 1220px)/2 - 36px));right:calc(100% + 28px)}}
+@media(min-width:1050px) and (max-width:1499px){.work-layout{grid-template-columns:148px minmax(0,1fr);gap:18px}}
