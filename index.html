@@ -8,6 +8,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5146'/%3E%3Ctext x='16' y='23' text-anchor='middle' fill='white' font-family='Georgia' font-size='25'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=11">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script><script type="module" src="script.js?v=9"></script>
+  <link rel="stylesheet" href="trabajos.css?v=24">
+  <script defer src="trabajos.js?v=24"></script>
 </head>
 <body>
   <header class="header">
@@ -16,6 +18,7 @@
   </header>
   <main id="inicio">
     <div class="intro"><p class="eyebrow">BOLÍGRAFO EJECUTIVO PERSONALIZADO</p><h1>Un lápiz.<br>Una historia <em>tuya.</em></h1><p>Un nombre, una dedicatoria, una firma.<br>Hazlo tuyo y míralo cobrar vida.</p></div>
+    <div class="work-layout"><aside class="work-gallery" aria-label="Nuestros Clientes"><div class="work-heading"><span>✦</span><h2>Nuestros<br>Clientes</h2><p>HECHO PARA TI</p></div><div class="work-body"><button type="button" class="work-photo" data-photo="assets/trabajos/tiktok.webp" data-title="Reconocimiento TikTok" aria-label="Ampliar Reconocimiento TikTok"><img src="assets/trabajos/tiktok.webp" alt="Reconocimiento TikTok" loading="lazy"><span>Reconocimiento TikTok</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/educativo.webp" data-title="Reconocimiento educativo" aria-label="Ampliar Reconocimiento educativo"><img src="assets/trabajos/educativo.webp" alt="Reconocimiento educativo" loading="lazy"><span>Reconocimiento educativo</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/fiscalia.webp" data-title="Placa conmemorativa Fiscalía" aria-label="Ampliar Placa conmemorativa Fiscalía"><img src="assets/trabajos/fiscalia.webp" alt="Placa conmemorativa Fiscalía" loading="lazy"><span>Placa conmemorativa Fiscalía</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/portalapices.webp" data-title="Portalápices institucionales" aria-label="Ampliar Portalápices institucionales"><img src="assets/trabajos/portalapices.webp" alt="Portalápices institucionales" loading="lazy"><span>Portalápices institucionales</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/youtube.webp" data-title="Reconocimiento YouTube" aria-label="Ampliar Reconocimiento YouTube"><img src="assets/trabajos/youtube.webp" alt="Reconocimiento YouTube" loading="lazy"><span>Reconocimiento YouTube</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/pdi.webp" data-title="Escudo PDI en estuche" aria-label="Ampliar Escudo PDI en estuche"><img src="assets/trabajos/pdi.webp" alt="Escudo PDI en estuche" loading="lazy"><span>Escudo PDI en estuche</span></button><button type="button" class="work-photo" data-photo="assets/trabajos/carabineros.webp" data-title="Escudos Carabineros" aria-label="Ampliar Escudos Carabineros"><img src="assets/trabajos/carabineros.webp" alt="Escudos Carabineros" loading="lazy"><span>Escudos Carabineros</span></button></div></aside>
     <section class="studio" id="personalizar" aria-label="Personalizador de bolígrafos">
       <div class="preview-panel">
         <div class="preview-heading"><span class="eyebrow">TU DISEÑO EN VIVO</span><span class="preview-chip">Vista previa</span></div>
@@ -46,7 +49,7 @@
         <button class="button primary" type="submit">Añadir este diseño al pedido <span aria-hidden="true">+</span></button>
         <p class="under-button">Puedes revisar todo antes de enviar.</p>
       </form>
-    </section>
+    </section></div>
     <section class="order-section" id="pedido" aria-labelledby="order-heading">
       <div class="section-heading"><div><p class="eyebrow">EL ÚLTIMO DETALLE</p><h2 id="order-heading">Tu pedido, a tu manera.</h2></div><span id="order-total">0 lápices · 0 galvanos · 0 diseños</span></div>
       <div class="order-grid"><div class="order-list-panel"><div id="cart-items"><p class="empty-cart">Aún no tienes diseños.<br><a href="#personalizar">Personaliza tu primer lápiz</a> y agrégalo aquí.</p></div><div class="order-note">Revisa los nombres y cantidades. Te contactaremos para confirmar precio, disponibilidad y entrega.</div></div>
@@ -66,5 +69,6 @@
   <footer><a href="#inicio" class="footer-brand">SABONIS</a><span>Detalles que llevan tu nombre.</span><span>Bolígrafos personalizados</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p class="noscript">Activa JavaScript para personalizar tu lápiz y preparar el pedido.</p></noscript>
+<dialog class="work-dialog" id="work-dialog" aria-labelledby="work-title"><div class="work-dialog-head"><h2 id="work-title">Nuestros Clientes</h2><button type="button" class="work-close" aria-label="Cerrar">×</button></div><div class="work-large" hidden><img alt=""><p></p></div></dialog>
 </body>
 </html>

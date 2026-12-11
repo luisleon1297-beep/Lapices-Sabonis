@@ -29,3 +29,6 @@
 /* V23: mayor separacion lateral, sin cambiar las fotos. */
 @media(min-width:1500px){.work-layout .work-gallery{right:calc(100% + clamp(40px,4vw,76px));width:min(220px,calc((100vw - 1220px)/2 - clamp(40px,4vw,76px) - 12px))}}
 @media(min-width:1050px) and (max-width:1499px){.work-layout{gap:34px}}
+
+/* V24: galería compartida en ambas páginas; el panel mantiene su posición lateral. */
+@media(min-width:1500px){.work-layout{min-height:var(--work-gallery-height,0px)}}
