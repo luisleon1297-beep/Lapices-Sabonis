@@ -32,3 +32,16 @@
 
 /* V24: galería compartida en ambas páginas; el panel mantiene su posición lateral. */
 @media(min-width:1500px){.work-layout{min-height:var(--work-gallery-height,0px)}}
+
+/* V25: redes sociales sobre la galería, sin mover el personalizador. */
+.work-gallery{background:transparent;border:0;box-shadow:none}
+.work-gallery .work-heading{border:1px solid #dce2d7;border-bottom:0}
+.work-gallery .work-body{background:#faf9f5;border:1px solid #dce2d7;border-top:0;border-radius:0 0 13px 13px;box-shadow:0 4px 14px #20342909}
+.social-links{display:grid;gap:9px;margin:0 0 19px;width:100%}
+.social-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 8px;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;box-shadow:0 3px 9px #20342915;transition:transform .18s ease,box-shadow .18s ease;line-height:1.2}
+.social-link svg{flex:none}.social-arrow{font-size:12px;opacity:.85}.social-ig{background:linear-gradient(115deg,#8737a3,#c52d72,#c54c36)}.social-fb{background:#1859aa}
+.social-link:hover,.social-link:focus-visible{color:white;transform:translateY(-2px);box-shadow:0 6px 14px #20342930}.social-link:focus-visible{outline:2px solid #245447;outline-offset:3px}
+@media(min-width:1500px){.social-link{min-height:48px;gap:clamp(3px,.5vw,9px);font-size:clamp(11px,.85vw,15px);padding:9px 4px}.social-link svg{width:20px;height:20px}.social-arrow{display:none}}
+@media(min-width:1050px) and (max-width:1499px){.social-link{font-size:13px;gap:5px}.social-arrow{display:none}}
+@media(max-width:1049px){.social-links{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}.social-link{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.social-link{transition:none}.social-link:hover,.social-link:focus-visible{transform:none}}
